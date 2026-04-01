@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grandmaster Real-time Chess</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK removed, now using modules in firebase.js -->
+    <!-- PWA & APK Manifest Support -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#d97706">
+    <link rel="icon" href="icon.png" type="image/png">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body class="theme-dark">
+    <div id="app-container">
+        <!-- Mobile Navigation (Hidden on Desktop) -->
+        <div id="mobile-nav" style="width: 100%; display: none; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h1 style="font-size: 1.5rem; margin: 0;">Chess <span class="accent">Global</span></h1>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="mobile-theme-toggle" style="background:transparent; border:none; font-size:1.2rem; color:var(--text-primary); cursor:pointer;">🌓</button>
+                <button id="mobile-sidebar-toggle" style="background:transparent; border:none; font-size:1.6rem; color:var(--text-primary); cursor:pointer; padding:0 5px;">⋮</button>
+            </div>
+        </div>
+
+        <!-- Sidebar for Game Status and History -->
+        <aside id="game-sidebar">
+            <button id="close-sidebar-btn" style="position: absolute; right: 15px; top: 15px; background: transparent; border: none; color: #ef4444; font-size: 1.5rem; cursor: pointer; display: none; z-index: 50;">✕</button>
+            <header>
+                <div style="display: flex; justify-content: space-between; align-items: center; position: relative;">
+                    <h1>Chess <span class="accent">Global</span></h1>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <button id="theme-toggle" title="Toggle Dark/Light Theme">🌓</button>
+                        <button id="dashboard-toggle" title="Dashboard Menu" style="background:transparent; border:none; color:var(--text-primary); font-size:1.6rem; cursor:pointer; padding: 0 5px; min-height: auto; box-shadow: none;">⋮</button>
+                    </div>
+                    
+                    <!-- 3-Dot Dashboard Dropdown -->
+                    <div id="dashboard-menu" class="hidden" style="position: absolute; right: 0; top: 45px; background: var(--bg-sidebar); border: 1px solid var(--accent); padding: 15px; border-radius: 12px; z-index: 200; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); min-width: 150px;">
+                        <button id="restart-game" disabled style="padding: 10px; font-size: 0.8rem;">Resign / Restart</button>
+                        <button id="copy-room-id" disabled style="padding: 10px; font-size: 0.8rem;">Copy Room ID</button>
+                        <button id="exit-btn-menu" style="padding: 10px; font-size: 0.8rem; background: linear-gradient(135deg, #ef4444, #dc2626);">Exit to Lobby</button>
+                    </div>
+                </div>
+                <p id="room-status">Create or Join a Room to Start</p>
+            </header>
+
+            <div id="room-controls">
+                <select id="game-mode">
+                    <option value="online">Online Multiplayer</option>
+                    <option value="local">Local (Pass & Play)</option>
+                </select>
+                <input type="text" id="room-id" placeholder="Enter Room ID" spellcheck="false">
+                <select id="game-time">
+                    <option value="180">3 Minutes (Blitz)</option>
+                    <option value="300">5 Minutes (Blitz)</option>
+                    <option value="600" selected>10 Minutes (Rapid)</option>
+                    <option value="900">15 Minutes (Rapid)</option>
+                    <option value="1800">30 Minutes (Standard)</option>
+                </select>
+                <button id="create-room">Create Room</button>
+                <button id="join-room">Join Room</button>
+            </div>
+
+            <div id="game-info">
+                <div class="player-indicator white-player" id="white-indicator">
+                    <span class="player-icon">♔</span>
+                    <div style="flex: 1; margin-left: 10px;">
+                        <span id="white-name">White: Waiting...</span>
+                        <div class="captured-pieces" id="white-captured"></div>
+                    </div>
+                    <span class="timer" id="white-timer">10:00</span>
+                </div>
+                <div class="player-indicator black-player" id="black-indicator">
+                    <span class="player-icon">♚</span>
+                    <div style="flex: 1; margin-left: 10px;">
+                        <span id="black-name">Black: Waiting...</span>
+                        <div class="captured-pieces" id="black-captured"></div>
+                    </div>
+                    <span class="timer" id="black-timer">10:00</span>
+                </div>
+                <div id="turn-display">Current Turn: <span id="turn-label">White</span></div>
+            </div>
+
+            <div id="history-container">
+                <h3>Move History</h3>
+                <div id="move-history"></div>
+                <div id="replay-controls" style="display: flex; justify-content: space-between; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                    <button id="replay-first" class="icon-btn" title="First Move">⏮</button>
+                    <button id="replay-prev" class="icon-btn" title="Previous Move">◀</button>
+                    <button id="replay-next" class="icon-btn" title="Next Move">▶</button>
+                    <button id="replay-last" class="icon-btn" title="Last Move">⏭</button>
+                </div>
+            </div>
+
+            <!-- Developer Signature -->
+            <div id="dev-footer" style="text-align: center; font-size: 0.75rem; color: var(--text-muted); padding-top: 5px;">
+                Developed by <span class="accent" style="font-weight: bold;">VIGNESH</span> | Contact: 9360039283
+            </div>
+        </aside>
+
+        <!-- Main Chess Board Area -->
+        <main id="board-container">
+            <div id="chess-board"></div>
+            
+            <!-- End Game Overlay -->
+            <div id="game-overlay" class="hidden">
+                <div class="message-box">
+                    <h2 id="endgame-title">Checkmate!</h2>
+                    <p id="endgame-msg">White wins the game.</p>
+                    <div class="overlay-buttons" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button id="rematch-btn" style="flex: 1; min-width: 100px;">Rematch</button>
+                        <button id="review-game-btn" style="flex: 1; min-width: 100px; background: rgba(255,255,255,0.1);">Review Board</button>
+                        <button id="exit-btn" style="flex: 1; min-width: 100px; background: linear-gradient(135deg, #ef4444, #dc2626);">Exit Game</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pawn Promotion Modal -->
+            <div id="promotion-overlay" class="hidden">
+                <div class="message-box">
+                    <h2>Choose Promotion</h2>
+                    <div class="promotion-options">
+                        <button class="promo-btn" data-piece="q">♕ Queen</button>
+                        <button class="promo-btn" data-piece="r">♖ Rook</button>
+                        <button class="promo-btn" data-piece="b">♗ Bishop</button>
+                        <button class="promo-btn" data-piece="n">♘ Knight</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Piece Sound Effects -->
+    <audio id="sound-move" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+    <audio id="sound-capture" src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3" preload="auto"></audio>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
